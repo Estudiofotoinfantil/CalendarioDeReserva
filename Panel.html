@@ -1107,21 +1107,33 @@ function buildMsgSena(t, ds) {
   return encodeURIComponent(l.filter(function(x, i, arr) { return !(x === '' && arr[i - 1] === ''); }).join('\n'));
 }
 
+// Hora de fin de la sesión: 50 minutos después del turno ("18:15" -> "19:05")
+var DURACION_SESION_MIN = 50;
+function horaFin(h) {
+  var m = /^(\d{1,2}):(\d{2})/.exec(String(h || ''));
+  if (!m) return '';
+  var t = (+m[1]) * 60 + (+m[2]) + DURACION_SESION_MIN;
+  return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
 function buildMsgRec(t, ds) {
   var tema = t.tematica ? ' temática ' + t.tematica : '';
+  var fin = horaFin(t.horario);
   var l = [
     cp(10024) + ' Recordatorio de turno ' + cp(10024),
     'Hola! ' + cp(128522) + ' Te recuerdo que el ' + ds + ' a las ' + t.horario + ' hs tenés tu sesión ' + t.tipoSesion + tema + ' de ' + t.nombreBebe + '.',
+    fin ? cp(9200) + ' *Horario:* de ' + t.horario + ' a ' + fin + ' hs' : null,
     '',
     cp(128205) + ' Dirección: Lopez May 2946, Gregorio de Laferrere.',
     '',
     cp(128073) + cp(127998) + ' Importante:',
     '* Traer dos cambios de vestuario para el bebé ' + cp(128118),
     '* Máximo de personas: 2 adultos (los hermanitos pueden participar en las fotos ' + cp(128149) + '). Abuelo o tía: adicional $10.000',
-    '* Pedimos puntualidad ' + cp(10024),
+    fin
+      ? '* Pedimos puntualidad ' + cp(9203) + ' La sesión dura ' + DURACION_SESION_MIN + ' minutos y termina a las ' + fin + ' hs, porque después viene otro bebé. Cada minuto de llegada tarde es un minuto menos de sesión, así que les pedimos llegar a horario para aprovecharla toda ' + cp(128149)
+      : '* Pedimos puntualidad: después viene otro bebé, y cada minuto de llegada tarde es un minuto menos de sesión ' + cp(9203),
     '* ' + cp(161) + 'Los esperamos! ' + cp(128149) + cp(128248)
   ];
-  return encodeURIComponent(l.join('\n'));
+  return encodeURIComponent(l.filter(function(x) { return x !== null; }).join('\n'));
 }
 
 
