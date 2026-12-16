@@ -3560,7 +3560,7 @@ async function cargarPropuestas() {
     if (v.pdf) extras.push('<b>bajó el PDF</b>');
     var veces = Number(v.aperturas) || 1;
     return '<div class="prop-item"><div class="q">' + esc(quien) + '</div>' +
-      '<div class="p">' + esc(v.nombrePropuesta || v.propuesta) + ' · ' + esc(haceCuanto(v.ultimaVez)) + '</div>' +
+      '<div class="p">' + esc(/^navidad/.test(v.propuesta || '') ? 'Navidad 2026' : (v.nombrePropuesta || v.propuesta)) + ' · ' + esc(haceCuanto(v.ultimaVez)) + '</div>' +
       '<div class="prop-barra"><i style="width:' + pct + '%"></i></div>' +
       '<div class="d">Llegó a la página <b>' + pag + (tot ? ' de ' + tot : '') + '</b>' + (v.ultimaPagina ? ' (' + esc(v.ultimaPagina) + ')' : '') +
       ' · la miró ' + esc(tiempoLeido(v.segundos)) + ' · la abrió ' + veces + (veces === 1 ? ' vez' : ' veces') +
